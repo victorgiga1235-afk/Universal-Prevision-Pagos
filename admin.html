@@ -1,0 +1,476 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Universal Previsión - Panel de Administración</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+</head>
+<body class="bg-gray-100 min-h-screen">
+    <div class="container mx-auto px-4 py-8">
+        <!-- Header -->
+        <div class="bg-white rounded-lg shadow-md p-6 mb-6">
+            <div class="flex items-center justify-between">
+                <div class="flex items-center">
+                    <div class="w-12 h-12 bg-green-800 rounded-full mr-3 p-1">
+                        <img src="logo-universal.png" alt="Universal Previsión" class="w-full h-full object-contain">
+                    </div>
+                    <h1 class="text-2xl font-bold text-gray-800">Universal Previsión - Administración</h1>
+                </div>
+                <div class="flex space-x-4">
+                    <button onclick="refreshData()" class="bg-blue-600 text-white px-4 py-2 rounded-lg hover:bg-blue-700 transition">
+                        <i class="fas fa-sync-alt mr-2"></i>Actualizar
+                    </button>
+                    <a href="index.html" class="bg-gray-600 text-white px-4 py-2 rounded-lg hover:bg-gray-700 transition">
+                        <i class="fas fa-home mr-2"></i>Inicio
+                    </a>
+                </div>
+            </div>
+        </div>
+
+        <!-- Estadísticas -->
+        <div class="grid grid-cols-1 md:grid-cols-4 gap-4 mb-6">
+            <div class="bg-white rounded-lg shadow-md p-6">
+                <div class="flex items-center">
+                    <div class="bg-blue-100 rounded-full p-3 mr-4">
+                        <i class="fas fa-credit-card text-blue-600 text-xl"></i>
+                    </div>
+                    <div>
+                        <p class="text-gray-600 text-sm">Total Pagos</p>
+                        <p class="text-2xl font-bold text-gray-800" id="totalPayments">0</p>
+                    </div>
+                </div>
+            </div>
+            <div class="bg-white rounded-lg shadow-md p-6">
+                <div class="flex items-center">
+                    <div class="bg-green-100 rounded-full p-3 mr-4">
+                        <i class="fas fa-check-circle text-green-600 text-xl"></i>
+                    </div>
+                    <div>
+                        <p class="text-gray-600 text-sm">Completados</p>
+                        <p class="text-2xl font-bold text-gray-800" id="completedPayments">0</p>
+                    </div>
+                </div>
+            </div>
+            <div class="bg-white rounded-lg shadow-md p-6">
+                <div class="flex items-center">
+                    <div class="bg-yellow-100 rounded-full p-3 mr-4">
+                        <i class="fas fa-clock text-yellow-600 text-xl"></i>
+                    </div>
+                    <div>
+                        <p class="text-gray-600 text-sm">Pendientes</p>
+                        <p class="text-2xl font-bold text-gray-800" id="pendingPayments">0</p>
+                    </div>
+                </div>
+            </div>
+            <div class="bg-white rounded-lg shadow-md p-6">
+                <div class="flex items-center">
+                    <div class="bg-red-100 rounded-full p-3 mr-4">
+                        <i class="fas fa-times-circle text-red-600 text-xl"></i>
+                    </div>
+                    <div>
+                        <p class="text-gray-600 text-sm">Fallidos</p>
+                        <p class="text-2xl font-bold text-gray-800" id="failedPayments">0</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Filtros -->
+        <div class="bg-white rounded-lg shadow-md p-6 mb-6">
+            <div class="grid grid-cols-1 md:grid-cols-4 gap-4">
+                <div>
+                    <label class="block text-sm font-medium text-gray-700 mb-2">Buscar por Documento</label>
+                    <input type="text" id="searchDocument" placeholder="Número de documento" 
+                           class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500">
+                </div>
+                <div>
+                    <label class="block text-sm font-medium text-gray-700 mb-2">Método de Pago</label>
+                    <select id="filterMethod" class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500">
+                        <option value="">Todos</option>
+                        <option value="nequi">Nequi</option>
+                        <option value="bancolombia">Bancolombia</option>
+                        <option value="pse">PSE</option>
+                        <option value="davivienda">Davivienda</option>
+                        <option value="supergiros">Supergiros</option>
+                    </select>
+                </div>
+                <div>
+                    <label class="block text-sm font-medium text-gray-700 mb-2">Estado</label>
+                    <select id="filterStatus" class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500">
+                        <option value="">Todos</option>
+                        <option value="pending">Pendiente</option>
+                        <option value="completed">Completado</option>
+                        <option value="failed">Fallido</option>
+                    </select>
+                </div>
+                <div>
+                    <label class="block text-sm font-medium text-gray-700 mb-2">Fecha</label>
+                    <input type="date" id="filterDate" 
+                           class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500">
+                </div>
+            </div>
+            <div class="mt-4 flex space-x-4">
+                <button onclick="applyFilters()" class="bg-blue-600 text-white px-4 py-2 rounded-lg hover:bg-blue-700 transition">
+                    <i class="fas fa-filter mr-2"></i>Aplicar Filtros
+                </button>
+                <button onclick="clearFilters()" class="bg-gray-600 text-white px-4 py-2 rounded-lg hover:bg-gray-700 transition">
+                    <i class="fas fa-times mr-2"></i>Limpiar
+                </button>
+            </div>
+        </div>
+
+        <!-- Tabla de Pagos -->
+        <div class="bg-white rounded-lg shadow-md overflow-hidden">
+            <div class="px-6 py-4 border-b border-gray-200">
+                <h2 class="text-lg font-semibold text-gray-800">Registro de Pagos</h2>
+            </div>
+            <div class="overflow-x-auto">
+                <table class="w-full">
+                    <thead class="bg-gray-50">
+                        <tr>
+                            <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">ID</th>
+                            <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Documento</th>
+                            <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Nombre</th>
+                            <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Método</th>
+                            <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Monto</th>
+                            <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Estado</th>
+                            <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Fecha</th>
+                            <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Acciones</th>
+                        </tr>
+                    </thead>
+                    <tbody id="paymentsTableBody" class="bg-white divide-y divide-gray-200">
+                        <!-- Los datos se cargarán aquí -->
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        <!-- Logs del Sistema -->
+        <div class="bg-white rounded-lg shadow-md overflow-hidden mt-6">
+            <div class="px-6 py-4 border-b border-gray-200">
+                <h2 class="text-lg font-semibold text-gray-800">Logs del Sistema</h2>
+            </div>
+            <div class="overflow-x-auto max-h-64">
+                <table class="w-full">
+                    <thead class="bg-gray-50">
+                        <tr>
+                            <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Fecha</th>
+                            <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Acción</th>
+                            <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Detalles</th>
+                            <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">IP</th>
+                        </tr>
+                    </thead>
+                    <tbody id="logsTableBody" class="bg-white divide-y divide-gray-200">
+                        <!-- Los logs se cargarán aquí -->
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal para actualizar estado -->
+    <div id="statusModal" class="fixed inset-0 bg-black bg-opacity-50 hidden flex items-center justify-center z-50">
+        <div class="bg-white rounded-lg p-6 max-w-md mx-4">
+            <h3 class="text-lg font-semibold text-gray-800 mb-4">Actualizar Estado del Pago</h3>
+            <div class="mb-4">
+                <label class="block text-sm font-medium text-gray-700 mb-2">Nuevo Estado</label>
+                <select id="newStatus" class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500">
+                    <option value="pending">Pendiente</option>
+                    <option value="completed">Completado</option>
+                    <option value="failed">Fallido</option>
+                </select>
+            </div>
+            <div class="flex space-x-4">
+                <button onclick="updatePaymentStatus()" class="bg-blue-600 text-white px-4 py-2 rounded-lg hover:bg-blue-700 transition">
+                    Actualizar
+                </button>
+                <button onclick="closeStatusModal()" class="bg-gray-600 text-white px-4 py-2 rounded-lg hover:bg-gray-700 transition">
+                    Cancelar
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        let currentPaymentId = null;
+        let allPayments = [];
+
+        // Cargar datos al iniciar
+        document.addEventListener('DOMContentLoaded', function() {
+            loadPayments();
+            loadStats();
+            loadLogs();
+        });
+
+        // Cargar pagos
+        async function loadPayments() {
+            try {
+                const response = await fetch('/api/payments');
+                const result = await response.json();
+                
+                if (result.success) {
+                    allPayments = result.data;
+                    renderPaymentsTable(allPayments);
+                } else {
+                    console.error('Error al cargar pagos:', result.message);
+                }
+            } catch (error) {
+                console.error('Error de conexión:', error);
+            }
+        }
+
+        // Renderizar tabla de pagos
+        function renderPaymentsTable(payments) {
+            const tbody = document.getElementById('paymentsTableBody');
+            tbody.innerHTML = '';
+
+            payments.forEach(payment => {
+                const row = document.createElement('tr');
+                row.innerHTML = `
+                    <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-900">#${payment.id}</td>
+                    <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-900">${payment.document}</td>
+                    <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-900">${payment.full_name}</td>
+                    <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-900">
+                        <span class="px-2 py-1 text-xs rounded-full ${getMethodColor(payment.payment_method)}">
+                            ${getMethodName(payment.payment_method)}
+                        </span>
+                    </td>
+                    <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-900">$${payment.amount.toFixed(2)}</td>
+                    <td class="px-6 py-4 whitespace-nowrap text-sm">
+                        <span class="px-2 py-1 text-xs rounded-full ${getStatusColor(payment.status)}">
+                            ${getStatusText(payment.status)}
+                        </span>
+                    </td>
+                    <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-900">
+                        ${new Date(payment.created_at).toLocaleString('es-ES')}
+                    </td>
+                    <td class="px-6 py-4 whitespace-nowrap text-sm">
+                        <button onclick="openStatusModal(${payment.id})" class="text-blue-600 hover:text-blue-900 mr-2">
+                            <i class="fas fa-edit"></i>
+                        </button>
+                        <button onclick="deletePayment(${payment.id})" class="text-red-600 hover:text-red-900">
+                            <i class="fas fa-trash"></i>
+                        </button>
+                    </td>
+                `;
+                tbody.appendChild(row);
+            });
+        }
+
+        // Obtener color del método
+        function getMethodColor(method) {
+            const colors = {
+                nequi: 'bg-green-100 text-green-800',
+                bancolombia: 'bg-yellow-100 text-yellow-800',
+                pse: 'bg-blue-100 text-blue-800',
+                davivienda: 'bg-red-100 text-red-800',
+                supergiros: 'bg-purple-100 text-purple-800'
+            };
+            return colors[method] || 'bg-gray-100 text-gray-800';
+        }
+
+        // Obtener nombre del método
+        function getMethodName(method) {
+            const names = {
+                nequi: 'Nequi',
+                bancolombia: 'Bancolombia',
+                pse: 'PSE',
+                davivienda: 'Davivienda',
+                supergiros: 'Supergiros'
+            };
+            return names[method] || method;
+        }
+
+        // Obtener color del estado
+        function getStatusColor(status) {
+            const colors = {
+                pending: 'bg-yellow-100 text-yellow-800',
+                completed: 'bg-green-100 text-green-800',
+                failed: 'bg-red-100 text-red-800'
+            };
+            return colors[status] || 'bg-gray-100 text-gray-800';
+        }
+
+        // Obtener texto del estado
+        function getStatusText(status) {
+            const texts = {
+                pending: 'Pendiente',
+                completed: 'Completado',
+                failed: 'Fallido'
+            };
+            return texts[status] || status;
+        }
+
+        // Cargar estadísticas
+        async function loadStats() {
+            try {
+                const response = await fetch('/api/stats');
+                const result = await response.json();
+                
+                if (result.success) {
+                    const stats = result.data.totals;
+                    document.getElementById('totalPayments').textContent = stats.total || 0;
+                    document.getElementById('completedPayments').textContent = stats.completed || 0;
+                    document.getElementById('pendingPayments').textContent = stats.pending || 0;
+                    document.getElementById('failedPayments').textContent = stats.failed || 0;
+                }
+            } catch (error) {
+                console.error('Error al cargar estadísticas:', error);
+            }
+        }
+
+        // Cargar logs
+        async function loadLogs() {
+            try {
+                const response = await fetch('/api/logs');
+                const result = await response.json();
+                
+                if (result.success) {
+                    renderLogsTable(result.data);
+                }
+            } catch (error) {
+                console.error('Error al cargar logs:', error);
+            }
+        }
+
+        // Renderizar tabla de logs
+        function renderLogsTable(logs) {
+            const tbody = document.getElementById('logsTableBody');
+            tbody.innerHTML = '';
+
+            logs.forEach(log => {
+                const row = document.createElement('tr');
+                row.innerHTML = `
+                    <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-900">
+                        ${new Date(log.created_at).toLocaleString('es-ES')}
+                    </td>
+                    <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-900">${log.action}</td>
+                    <td class="px-6 py-4 text-sm text-gray-900">${log.details || '-'}</td>
+                    <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-900">${log.ip_address || '-'}</td>
+                `;
+                tbody.appendChild(row);
+            });
+        }
+
+        // Abrir modal de estado
+        function openStatusModal(paymentId) {
+            currentPaymentId = paymentId;
+            document.getElementById('statusModal').classList.remove('hidden');
+        }
+
+        // Cerrar modal de estado
+        function closeStatusModal() {
+            currentPaymentId = null;
+            document.getElementById('statusModal').classList.add('hidden');
+        }
+
+        // Actualizar estado del pago
+        async function updatePaymentStatus() {
+            if (!currentPaymentId) return;
+
+            const newStatus = document.getElementById('newStatus').value;
+
+            try {
+                const response = await fetch(`/api/payments/${currentPaymentId}/status`, {
+                    method: 'PUT',
+                    headers: {
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify({ status: newStatus })
+                });
+
+                const result = await response.json();
+
+                if (result.success) {
+                    closeStatusModal();
+                    loadPayments();
+                    loadStats();
+                    alert('Estado actualizado exitosamente');
+                } else {
+                    alert('Error al actualizar estado: ' + result.message);
+                }
+            } catch (error) {
+                console.error('Error al actualizar estado:', error);
+                alert('Error de conexión. Intente nuevamente.');
+            }
+        }
+
+        // Eliminar pago
+        async function deletePayment(paymentId) {
+            if (!confirm('¿Está seguro de que desea eliminar este pago?')) return;
+
+            try {
+                const response = await fetch(`/api/payments/${paymentId}`, {
+                    method: 'DELETE'
+                });
+
+                const result = await response.json();
+
+                if (result.success) {
+                    loadPayments();
+                    loadStats();
+                    alert('Pago eliminado exitosamente');
+                } else {
+                    alert('Error al eliminar pago: ' + result.message);
+                }
+            } catch (error) {
+                console.error('Error al eliminar pago:', error);
+                alert('Error de conexión. Intente nuevamente.');
+            }
+        }
+
+        // Aplicar filtros
+        function applyFilters() {
+            const searchDocument = document.getElementById('searchDocument').value.toLowerCase();
+            const filterMethod = document.getElementById('filterMethod').value;
+            const filterStatus = document.getElementById('filterStatus').value;
+            const filterDate = document.getElementById('filterDate').value;
+
+            let filteredPayments = allPayments.filter(payment => {
+                let matches = true;
+
+                if (searchDocument && !payment.document.toLowerCase().includes(searchDocument)) {
+                    matches = false;
+                }
+
+                if (filterMethod && payment.payment_method !== filterMethod) {
+                    matches = false;
+                }
+
+                if (filterStatus && payment.status !== filterStatus) {
+                    matches = false;
+                }
+
+                if (filterDate) {
+                    const paymentDate = new Date(payment.created_at).toISOString().split('T')[0];
+                    if (paymentDate !== filterDate) {
+                        matches = false;
+                    }
+                }
+
+                return matches;
+            });
+
+            renderPaymentsTable(filteredPayments);
+        }
+
+        // Limpiar filtros
+        function clearFilters() {
+            document.getElementById('searchDocument').value = '';
+            document.getElementById('filterMethod').value = '';
+            document.getElementById('filterStatus').value = '';
+            document.getElementById('filterDate').value = '';
+            renderPaymentsTable(allPayments);
+        }
+
+        // Refrescar datos
+        function refreshData() {
+            loadPayments();
+            loadStats();
+            loadLogs();
+        }
+    </script>
+</body>
+</html>
